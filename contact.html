@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MotorcyclePro</title>
+<style>
+:root{--bg:#f4f6ff;--card:#fff;--text:#17153b;--muted:#5d5a7a;--red:#e5233d;--orange:#ff8a00;--blue:#2457f5;--teal:#00a88f;--line:#dcdff0}
+[data-theme=dark]{--bg:#110f2b;--card:#1d1a42;--text:#f1f0ff;--muted:#aaa6d0;--line:#332f63}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:inherit;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 5%;background:linear-gradient(100deg,#2457f5,#7b2ff7,#e5233d);color:#fff}
+.logo{font-size:1.4rem;font-weight:900;font-style:italic;margin-right:auto}
+nav a.on{border-bottom:3px solid #ffd23f}
+select,.theme{background:#fff;color:#17153b;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+main{max-width:1150px;margin:auto;padding:28px 18px;min-height:70vh}
+h1{font-size:clamp(1.8rem,5vw,3.2rem);font-style:italic;margin-bottom:16px}
+.hero{background:linear-gradient(120deg,#ff8a00,#e5233d 55%,#7b2ff7);color:#fff;padding:48px 28px;border-radius:24px 4px;margin-bottom:28px}
+.hero p{margin-bottom:22px;max-width:55ch}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:11px 22px;font:700 1rem system-ui;cursor:pointer}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.card{background:var(--card);border-radius:18px;overflow:hidden;border-top:6px solid var(--c);display:flex;flex-direction:column}
+.pic{position:relative;aspect-ratio:4/3;background:var(--line);display:grid;place-items:center;text-align:center}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fav{position:absolute;right:10px;top:10px;z-index:1;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--red);font-size:1.4rem;cursor:pointer}
+.body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body p,.body small{color:var(--muted)}
+.price{font-size:1.5rem;font-weight:800;color:var(--c);margin-top:auto}
+.qty{display:flex;align-items:center;gap:16px}
+.qty button{width:44px;height:40px;border:0;border-radius:10px;color:#fff;font-size:1.4rem;cursor:pointer;background:var(--red)}
+.qty button:last-child{background:var(--teal)}
+form{display:grid;gap:12px;max-width:460px;margin-top:28px}
+input,textarea{padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit}
+.total{font-size:1.6rem;margin-top:22px}
+footer{text-align:center;padding:22px;color:var(--muted);border-top:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--orange)}
+</style>
+</head>
+<body data-page="contact">
+<header id="header"></header>
+<main id="main"></main>
+<footer id="footer"></footer>
+<script src="config.js"></script>
+<script>
+const T={
+uz:{home:"Bosh sahifa",shop:"Do'kon",cart:"Savatcha",fav:"Sevimlilar",contact:"Aloqa",hero:"Yo'l sizni kutmoqda",sub:"Sport, sayohat va klassik mototsikllarni bir joydan tanlang.",go:"Do'konga o'tish",top:"Ommabop modellar",empty:"Hozircha bo'sh. Do'kondan model tanlang.",total:"Jami",name:"Ismingiz",phone:"Telefon raqamingiz",note:"Izoh",order:"Buyurtma berish",send:"Xabar yuborish",sending:"Yuborilmoqda...",ok:"Yuborildi! Tez orada bog'lanamiz.",err:"Yuborilmadi. Internetni tekshirib, qayta urinib ko'ring.",bad:"Telefon raqamini to'liq kiriting.",photo:"Rasm manbasi",all:"Barchasi",sport:"Sport",tour:"Sayohat",classic:"Klassik",search:"Model qidirish"},
+ru:{home:"Главная",shop:"Магазин",cart:"Корзина",fav:"Избранное",contact:"Контакты",hero:"Дорога ждёт вас",sub:"Спортивные, туристические и классические мотоциклы в одном месте.",go:"В магазин",top:"Популярные модели",empty:"Пока пусто. Выберите модель в магазине.",total:"Итого",name:"Ваше имя",phone:"Номер телефона",note:"Комментарий",order:"Оформить заказ",send:"Отправить сообщение",sending:"Отправка...",ok:"Отправлено! Мы скоро свяжемся с вами.",err:"Не отправлено. Проверьте интернет и повторите.",bad:"Введите номер телефона полностью.",photo:"Источник фото",all:"Все",sport:"Спорт",tour:"Туризм",classic:"Классика",search:"Поиск модели"},
+en:{home:"Home",shop:"Shop",cart:"Cart",fav:"Favorites",contact:"Contact",hero:"The road is waiting",sub:"Sport, touring and classic motorcycles in one place.",go:"Go to shop",top:"Popular models",empty:"Nothing here yet. Pick a model in the shop.",total:"Total",name:"Your name",phone:"Phone number",note:"Comment",order:"Place order",send:"Send message",sending:"Sending...",ok:"Sent! We will contact you soon.",err:"Not sent. Check your connection and try again.",bad:"Enter your full phone number.",photo:"Photo source",all:"All",sport:"Sport",tour:"Touring",classic:"Classic",search:"Search models"}};
+const INFO={
+sport:{uz:"Tezlik va trek uchun sport mototsikli.",ru:"Спортбайк для скорости и трека.",en:"A sport bike built for speed and track."},
+tour:{uz:"Uzoq safarlar uchun qulay mototsikl.",ru:"Удобный мотоцикл для дальних поездок.",en:"A comfortable bike for long trips."},
+classic:{uz:"Klassik uslub va shahar uchun qulaylik.",ru:"Классический стиль и удобство в городе.",en:"Classic style, easy in the city."}};
+// [Wikipedia maqolasi, nom, tur, cc, narx $] — narxlar namunaviy
+const BIKES=[
+["Yamaha_YZF-R1","Yamaha YZF-R1","sport",998,18999],["Honda_CBR1000RR","Honda CBR1000RR","sport",999,17500],
+["Kawasaki_Ninja_ZX-10R","Kawasaki Ninja ZX-10R","sport",998,17800],["Suzuki_Hayabusa","Suzuki Hayabusa","sport",1340,19200],
+["Ducati_Panigale_V4","Ducati Panigale V4","sport",1103,25900],["BMW_S1000RR","BMW S1000RR","sport",999,18500],
+["BMW_R1250GS","BMW R1250GS","tour",1254,18900],["Honda_Africa_Twin","Honda Africa Twin","tour",1084,15400],
+["Honda_Gold_Wing","Honda Gold Wing","tour",1833,25500],["Harley-Davidson_Sportster","Harley-Davidson Sportster","classic",1200,12500],
+["Royal_Enfield_Classic","Royal Enfield Classic","classic",349,4800],["Triumph_Bonneville","Triumph Bonneville","classic",1200,13200]
+].map(([id,name,type,cc,price],i)=>({id,name,type,cc,price,c:["#e5233d","#2457f5","#00a88f","#ff8a00","#9b3df5"][i%5]}));
+
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let lang=load("lang","uz"),theme=load("theme","light"),cart=load("cart",{}),favs=load("favs",[]),filter="all",query="";
+const photos=load("photos",{}),page=document.body.dataset.page,$=s=>document.querySelector(s);
+const t=k=>T[lang][k],money=n=>"$"+n.toLocaleString("en-US");
+
+function card(b){return `<article class="card" style="--c:${b.c}">
+<div class="pic"><span>${b.name}</span><img data-id="${b.id}" alt="${b.name}" hidden>
+<button class="fav" data-fav="${b.id}" aria-label="${t("fav")}" aria-pressed="${favs.includes(b.id)}">${favs.includes(b.id)?"♥":"♡"}</button></div>
+<div class="body"><h3>${b.name}</h3><p>${INFO[b.type][lang]} ${b.cc} cc</p>
+<small><a href="https://en.wikipedia.org/wiki/${b.id}" target="_blank" rel="noopener">${t("photo")}: Wikipedia</a></small>
+<div class="price">${money(b.price)}</div>
+<div class="qty"><button data-id="${b.id}" data-d="-1">−</button><b>${cart[b.id]||0}</b><button data-id="${b.id}" data-d="1">+</button></div></div></article>`}
+
+async function loadPhotos(){
+  for(const img of document.querySelectorAll("img[data-id]")){
+    const id=img.dataset.id;
+    const show=src=>{img.src=src;img.hidden=false};
+    if(photos[id]){show(photos[id]);continue}
+    fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+id).then(r=>r.json()).then(d=>{
+      if(d.thumbnail){photos[id]=d.thumbnail.source;save("photos",photos);show(photos[id])}
+    }).catch(()=>{});
+  }
+}
+const grid=list=>list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<p>${t("empty")} <a class="btn" href="shop.html">${t("go")}</a></p>`;
+const fields=btn=>`<form><input name="name" required placeholder="${t("name")}" aria-label="${t("name")}">
+<input name="phone" type="tel" required placeholder="+998 90 123 45 67" aria-label="${t("phone")}">
+<textarea name="note" placeholder="${t("note")}" aria-label="${t("note")}"></textarea><button class="btn">${t(btn)}</button><p role="status"></p></form>`;
+const shown=()=>BIKES.filter(b=>(filter==="all"||b.type===filter)&&b.name.toLowerCase().includes(query.toLowerCase()));
+
+function render(){
+  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme;
+  const n=Object.values(cart).reduce((a,b)=>a+b,0);
+  $("#header").innerHTML=`<nav><a class="logo" href="index.html">MotorcyclePro</a>
+  ${[["home","index"],["shop","shop"],["cart","cart"],["fav","favorites"],["contact","contact"]].map(([k,f])=>`<a class="${page===k?"on":""}" href="${f}.html">${t(k)}${k==="cart"?` (${n})`:k==="fav"?` (${favs.length})`:""}</a>`).join("")}
+  <select aria-label="Language">${["uz","ru","en"].map(l=>`<option ${l===lang?"selected":""}>${l}</option>`).join("")}</select>
+  <button class="theme" aria-label="Theme">${theme==="dark"?"☀️":"🌙"}</button></nav>`;
+  let h="";
+  if(page==="home")h=`<section class="hero"><h1>${t("hero")}</h1><p>${t("sub")}</p><a class="btn" href="shop.html">${t("go")}</a></section><h2>${t("top")}</h2><br>${grid(BIKES.slice(0,3))}`;
+  if(page==="shop")h=`<h1>${t("shop")}</h1><p>${["all","sport","tour","classic"].map(f=>`<button class="btn" data-filter="${f}" style="margin:0 6px 8px 0;${f===filter?"background:var(--red)":""}">${t(f)}</button>`).join("")}</p>
+  <input type="search" id="q" placeholder="${t("search")}" aria-label="${t("search")}" value="${query.replace(/"/g,"&quot;")}"><br><br><div id="list">${grid(shown())}</div>`;
+  if(page==="fav")h=`<h1>${t("fav")}</h1>${grid(BIKES.filter(b=>favs.includes(b.id)))}`;
+  if(page==="cart"){const list=BIKES.filter(b=>cart[b.id]);
+    h=`<h1>${t("cart")}</h1>${grid(list)}`+(list.length?`<p class="total">${t("total")}: <b>${money(total())}</b></p>${fields("order")}`:"")}
+  if(page==="contact")h=`<h1>${t("contact")}</h1>${fields("send")}`;
+  // forma yozuvlari qayta chizishda saqlanadi
+  const old={};document.querySelectorAll("form [name]").forEach(e=>old[e.name]=e.value);
+  $("#main").innerHTML=h;
+  document.querySelectorAll("form [name]").forEach(e=>e.value=old[e.name]||"");
+  $("#footer").textContent="© 2026 MotorcyclePro";
+  loadPhotos();
+}
+const total=()=>BIKES.reduce((s,b)=>s+b.price*(cart[b.id]||0),0);
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const d=b.dataset;
+  if(d.d){const q=(cart[d.id]||0)+Number(d.d);if(q>0)cart[d.id]=q;else delete cart[d.id];save("cart",cart)}
+  else if(d.fav){favs=favs.includes(d.fav)?favs.filter(x=>x!==d.fav):[...favs,d.fav];save("favs",favs)}
+  else if(d.filter)filter=d.filter;
+  else if(b.classList.contains("theme")){theme=theme==="dark"?"light":"dark";save("theme",theme)}
+  else return;
+  render();
+});
+document.addEventListener("change",e=>{if(e.target.tagName==="SELECT"){lang=e.target.value;save("lang",lang);render()}});
+document.addEventListener("input",e=>{if(e.target.id==="q"){query=e.target.value;$("#list").innerHTML=grid(shown());loadPhotos()}});
+
+async function sendTelegram(text){
+  const url=CONFIG.API_URL||`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/sendMessage`;
+  const body=CONFIG.API_URL?{text}:{chat_id:CONFIG.CHAT_ID,text};
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+}
+document.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=e.target,d=new FormData(f),btn=f.querySelector("button"),out=f.querySelector("[role=status]");
+  if(d.get("phone").replace(/\D/g,"").length<9){out.textContent=t("bad");return}
+  const isOrder=page==="cart";
+  let text=`${isOrder?"🏍 Yangi buyurtma":"✉️ Yangi xabar"}\nIsm: ${d.get("name")}\nTel: ${d.get("phone")}\nIzoh: ${d.get("note")||"-"}`;
+  if(isOrder)text+="\n\n"+BIKES.filter(b=>cart[b.id]).map(b=>`${b.name} x ${cart[b.id]} = ${money(b.price*cart[b.id])}`).join("\n")+`\nJami: ${money(total())}`;
+  btn.disabled=true;out.textContent=t("sending");
+  try{
+    await sendTelegram(text);
+    if(isOrder){cart={};save("cart",cart);render();$("#main").insertAdjacentHTML("afterbegin",`<p class="total" role="status">${t("ok")}</p>`)}
+    else{f.reset();out.textContent=t("ok")}
+  }catch{out.textContent=t("err")}
+  btn.disabled=false;
+});
+render();
+</script>
+</body>
+</html>
